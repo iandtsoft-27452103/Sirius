@@ -104,6 +104,8 @@ This software can predict best move with using Policy Neural Network which are c
 
 (22) TrainDeep.fs : Functions for training deep CNN models. This modle uses TorchSharp.
 
+(23) Valid.fs : Function for validating moves.
+
 ## Operating environment
 
 (1) OS: Windows 11 Pro
