@@ -87,7 +87,7 @@ let GenNoCap(bt: BoardTree, color:int, moves:ResizeArray<uint32> ref) =
                 let move_pro = Move.Pack(uint32(ifrom), uint32(ito), uint32(Piece.Silver), 0u, uint32(1))
                 moves.contents.[move_index] <- move_pro
                 move_index <- move_index + 1
-            let move = Move.Pack(uint32(ifrom), uint32(ito), uint32(Piece.Knight), 0u, 0u)
+            let move = Move.Pack(uint32(ifrom), uint32(ito), uint32(Piece.Silver), 0u, 0u)
             moves.contents.[move_index] <- move
             move_index <- move_index + 1
     let piece_list = [| Piece.Gold; Piece.King; Piece.Pro_Pawn; Piece.Pro_Lance; Piece.Pro_Knight; Piece.Pro_Silver |]

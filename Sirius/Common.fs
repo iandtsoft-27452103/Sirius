@@ -588,3 +588,10 @@ type MoveAndScore =
         val mutable move: uint32
         val mutable score: int
     end
+
+type Position = 
+    struct
+        val mutable position_number: uint64
+        val mutable record_number: uint32
+        val mutable ply: uint16
+    end

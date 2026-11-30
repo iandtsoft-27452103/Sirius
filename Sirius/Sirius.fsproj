@@ -15,13 +15,26 @@
     <Compile Include="SFEN.fs" />
     <Compile Include="IO.fs" />
     <Compile Include="AttacksOperation.fs" />
+    <Compile Include="Valid.fs" />
     <Compile Include="GenMoves.fs" />
     <Compile Include="Mate1Ply.fs" />
     <Compile Include="Feature.fs" />
+    <Compile Include="Feature2.fs" />
     <Compile Include="Evaluate.fs" />
+    <Compile Include="TrainDeep.fs" />
+    <Compile Include="Mate.fs" />
     <Compile Include="Sort.fs" />
+    <Compile Include="AlphaBeta.fs" />
+    <Compile Include="CNN.fs" />
+    <Compile Include="Analyze.fs" />
     <Compile Include="Test.fs" />
+    <Compile Include="Test2.fs" />
     <Compile Include="Program.fs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.ML.OnnxRuntime.Gpu" Version="1.24.1" />
+    <PackageReference Include="TorchSharp-cuda-windows" Version="0.105.2" />
   </ItemGroup>
 
 </Project>

@@ -117,11 +117,20 @@ let Do(bt:BoardTree ref, move:uint32, color:int) =
     let ito = Move.To(move)
     let ipiece = Move.PieceType(move)
     let ipromote = Move.FlagPromo(move)
+    let bk_board = bt.contents.Board[36]
+
+    //if bt.contents.Board[36] = int8(1) then
+        //printfn "bbb"
+
     if ifrom >= uint32(Square_NB) then
         bt.contents.BB_Piece[color, int(ipiece)] <- bt.contents.BB_Piece[color, int(ipiece)] ^^^ ABB_Mask.[int(ito)]
         bt.contents.CurrentHash <- bt.contents.CurrentHash ^^^ Rand[color, int(ipiece), int(ito)]
         bt.contents.Hand.[color] <- bt.contents.Hand.[color] - Hand_Hash[int(ipiece)]
-        bt.contents.Board.[int(ito)] <- int8(-Sign_Table[color] * int(ipiece))
+        //bt.contents.Board.[int(ito)] <- int8(-Sign_Table[color] * int(ipiece))
+        let mutable pc = int8(ipiece)
+        if color = 1 then
+            pc <- -pc
+        bt.contents.Board.[int(ito)] <- pc
         bt.contents.BB_Occupied.[color] <- bt.contents.BB_Occupied.[color] ^^^ ABB_Mask.[int(ito)]
     else
         let bb_set_clear = ABB_Mask.[int(ifrom)] ||| ABB_Mask.[int(ito)]
@@ -132,14 +141,24 @@ let Do(bt:BoardTree ref, move:uint32, color:int) =
             bt.contents.BB_Piece[color, int(ipiece) + Promote] <- bt.contents.BB_Piece[color, int(ipiece) + Promote] ^^^ ABB_Mask.[int(ito)]
             bt.contents.CurrentHash <- bt.contents.CurrentHash ^^^ Rand[color, int(ipiece), int(ifrom)]
             bt.contents.CurrentHash <- bt.contents.CurrentHash ^^^ Rand[color, int(ipiece) + Promote, int(ito)]
-            bt.contents.Board.[int(ito)] <- int8(-Sign_Table[color] * (int(ipiece) + Promote))
+            let mutable pc = int8(ipiece)
+            if color = 0 then
+                pc <- (pc + int8(Promote))
+            else
+                pc <- -(pc + int8(Promote))
+            bt.contents.Board.[int(ito)] <- pc
+            //bt.contents.Board.[int(ito)] <- int8(-Sign_Table[color] * (int(ipiece) + Promote))
         else
             if ipiece = uint32(Piece.King) then
                 bt.contents.SQ_King.[color] <- uint8(ito)
             bt.contents.BB_Piece[color, int(ipiece)] <- bt.contents.BB_Piece[color, int(ipiece)] ^^^ bb_set_clear
             bt.contents.CurrentHash <- bt.contents.CurrentHash ^^^ Rand[color, int(ipiece), int(ifrom)]
             bt.contents.CurrentHash <- bt.contents.CurrentHash ^^^ Rand[color, int(ipiece), int(ito)]
-            bt.contents.Board.[int(ito)] <- int8(-Sign_Table[color] * int(ipiece))
+            let mutable pc = int8(ipiece)
+            if color = 1 then
+                pc <- -pc
+            bt.contents.Board.[int(ito)] <- pc
+            //bt.contents.Board.[int(ito)] <- int8(-Sign_Table[color] * int(ipiece))
         let icap_piece = Move.CapPiece(move)
         let mutable index = icap_piece
         if icap_piece > uint32(0) then
@@ -152,6 +171,12 @@ let Do(bt:BoardTree ref, move:uint32, color:int) =
     bt.contents.Hash[int(bt.contents.Ply)] <- bt.contents.PrevHash
     bt.contents.Hash[int(bt.contents.Ply) + 1] <- bt.contents.CurrentHash
     bt.contents.Ply <- bt.contents.Ply + uint16(1)
+    //if bt.contents.Board[36] = int8(-1) then
+        //printfn "aaa"
+    //if bt.contents.Board[36] = int8(1) then
+        //printfn "bbb"
+    //if bt.contents.Board[44] = int8(-1) then
+        //printfn "aaa"
     bt
 
 let UnDo(bt:BoardTree ref, move:uint32, color:int) = 
@@ -160,6 +185,13 @@ let UnDo(bt:BoardTree ref, move:uint32, color:int) =
     let ito = Move.To(move)
     let ipiece = Move.PieceType(move)
     let ipromote = Move.FlagPromo(move)
+    let bk_board = bt.contents.Board[36]
+
+    //if bt.contents.Board[36] = int8(1) then
+        //printfn "bbb"
+
+    //if ifrom = uint32(37) && ito = uint32(36) && bt.contents.CurrentHash = uint64(9844737640105852060UL) then
+        //printfn "aaa"
     if ifrom >= uint32(Square_NB) then
         bt.contents.BB_Piece[color, int(ipiece)] <- bt.contents.BB_Piece[color, int(ipiece)] ^^^ ABB_Mask.[int(ito)]
         bt.contents.Hand.[color] <- bt.contents.Hand.[color] + Hand_Hash[int(ipiece)]
@@ -184,12 +216,21 @@ let UnDo(bt:BoardTree ref, move:uint32, color:int) =
             bt.contents.Hand.[color] <- bt.contents.Hand.[color] - Hand_Hash[int(index)]
             bt.contents.BB_Piece[color ^^^ 1, int(icap_piece)] <- bt.contents.BB_Piece[color ^^^ 1, int(icap_piece)] ^^^ ABB_Mask.[int(ito)]
             bt.contents.BB_Occupied.[color ^^^ 1] <- bt.contents.BB_Occupied.[color ^^^ 1] ^^^ ABB_Mask.[int(ito)]
-            bt.contents.Board.[int(ito)] <- int8(Sign_Table[color ^^^ 1] * int(icap_piece))
+            if color = 1 then
+                bt.contents.Board.[int(ito)] <- int8(icap_piece)
+            else
+                bt.contents.Board.[int(ito)] <- -int8(icap_piece)
+            //bt.contents.Board.[int(ito)] <- int8(Sign_Table[color ^^^ 1] * int(icap_piece))
+            //bt.contents.Board.[int(ito)] <- int8(Sign_Table[color] * int(icap_piece))// カラーが0の時に-1が返っていないようだ。
         else
             bt.contents.Board.[int(ito)] <- int8(Piece.Empty)
     bt.contents.PrevHash <- bt.contents.Hash[int(bt.contents.Ply) - 2];
     bt.contents.Hash[int(bt.contents.Ply)] <- uint64(0); //配列のインデックスが1ずれていないかチェックする
     bt.contents.Ply <- bt.contents.Ply - uint16(1);
+    //if bt.contents.Board[36] = int8(-1) then
+        //printfn "aaa"
+    //if bt.contents.Board[36] = int8(1) then
+        //printfn "bbb"
     bt
 
 let DoNull(bt:BoardTree ref) = 

@@ -97,6 +97,7 @@ let TestDoMove():int =
     let records = IO.ReadRecords("20220403_nhk_hai.txt")
     let record = records.[0]
     let limit = records[0].str_moves.Length
+    //let limit = 100
     let mutable color = 0
     for i in 0 .. limit - 1 do
         let move = CSA.CSA2Move(bt, record.str_moves.[i])
@@ -108,12 +109,14 @@ let TestDoMove():int =
     0
 
 // ※おそらくデグレードしているので、要再テスト
+// 終局までDoして全部UnDoするテストを作るべし。
+// 多分UnDoにバグがある。
 let TestUnDoMove():int = 
     let mutable bt: BoardTree = Board.Init()
     let records = IO.ReadRecords("20220403_nhk_hai.txt")
     let record = records.[0]
     //let limit = records[0].str_moves.Length
-    let limit = 50
+    let limit = 117
     let mutable color = 0
     let mutable temp_move = uint32(0)
     for i in 0 .. limit - 1 do
@@ -394,20 +397,28 @@ let TestMate() =
     let mutable bt = Board.Init()
     let mutable str_err = ""
     let mutable error_count = 0
-    let max_ply = 5
+    let max_ply = 7
     let index = 0
+
+    bt <- Clear()
 
     // ※ファイルから読み込むのではなく、直接str_sfenに代入した方がデバッグしやすいか？
     //let str_sfen = data[index].rets
-    let mutable str_sfen = ""
+    // ※デバッグ情報 ▲7八龍, △同玉, ▲6六桂または▲7八龍, △同銀,▲6六桂の順がmate_procに登録されていない。ここを調べる。問題80のはず。
+    let mutable str_sfen = "9/9/9/9/1n7/2P6/1Kb6/2r6/2S6 w gn 1"
+
+    //str_sfen <- "+R8/2g2+P3/4pp3/pkP6/1p3PSKP/PG1P3G1/4+n4/2+s6/8+r b 2BG2SN3L5P2nl3p 1"
+    //str_sfen <- "l3gk2l/3s2p2/p2pppn+bp/6n2/9/5P3/PPSPP3P/2G3+r2/L2K3NL w GSN2Prbgs4P 1"
+    //str_sfen <- "7nl/4kl1+R1/1+L6p/2pppPp2/1s3p3/1pPP2P2/n1G1B3P/2G6/2K1+b4 b RG2SNL2Pgsn4P 1"
+    //str_sfen <- "5s1nl/5s1k1/4+Pp1pp/6R2/7N1/9/9/9/9 b 2GN 1"
     //str_sfen <- "4kg3/9/3GGG3/9/9/9/9/9/4K4 b - 1"
     // 先手手番
-    // 問題1    5手詰め
+    // 問題1    5手詰め -> OK
     str_sfen <- "6s2/6R2/6Bk1/6p2/7N1/9/9/9/9 b GN 1"
     // 問題18   5手詰め
-    str_sfen <- "5g2+R/4p2l1/5B1k1/5g3/8P/9/9/9/9 b GL 1"
+    //str_sfen <- "5g2+R/4p2l1/5B1k1/5g3/8P/9/9/9/9 b GL 1"
     // 問題56   7手詰め
-    //str_sfen <- "7kl/6R2/6spb/5N3/9/9/9/9/9 b G2S 1"
+    str_sfen <- "7kl/6R2/6spb/5N3/9/9/9/9/9 b G2S 1"
     // 問題71   7手詰め
     //str_sfen <- "7l1/4pl1kg/5p1pp/5N3/6PP1/9/9/9/9 b R2B 1"
     // 問題130  9手詰め
@@ -415,7 +426,7 @@ let TestMate() =
     // 問題136 9手詰め
     //str_sfen <- "5RB2/8k/5p+r1p/5+bpp1/7sP/9/9/9/9 b GS 1"
     // 問題142 11手詰め
-    //str_sfen <- "5n1kl/5n3/5ps2/6LPp/9/9/9/9 b G2L 1"
+    //str_sfen <- "5n1kl/5n3/5ps2/6LPp/8G/9/9/9/9 b G2L 1"
     // 問題145 11手詰め
     //str_sfen <- "6+B1l/6G1k/6bP1/6psp/9/9/9/9/9 b SL 1"
     // 問題148 13手詰め
@@ -424,14 +435,14 @@ let TestMate() =
     //str_sfen <- "7k1/4p3r/6S2/9/6rN1/9/9/9/9 b BNL 1"
 
     // 後手手番
-    // 問題1    5手詰め
-    //str_sfen <- "9/9/9/9/1n7/2P6/1Kb6/2r6/2S6 w gn 1"
-    // 問題18   5手詰め
+    // 問題1    5手詰め -> OK
+    str_sfen <- "9/9/9/9/1n7/2P6/1Kb6/2r6/2S6 w gn 1"
+    // 問題18   5手詰め -> OK
     //str_sfen <- "9/9/9/9/p8/3G5/1K1b5/1L2P4/+r2G5 w gl 1"
     // 問題56   7手詰め
-    //str_sfen <- "9/9/9/9/9/3n5/BPS6/2r6/LK7 w g2s 1"
+    str_sfen <- "9/9/9/9/9/3n5/BPS6/2r6/LK7 w g2s 1"
     // 問題71   7手詰め
-    //str_sfen <- "9/9/9/9/9/1+R1s+b4/1Ss1G4/G8/2K1N4 w b 1"
+    str_sfen <- "9/9/9/9/9/1+R1s+b4/1Ss1G4/G8/2K1N4 w b 1"
     // 問題130  9手詰め
     //str_sfen <- "9/9/9/9/1PP6/2S2B3/1K1P1S3/rs7/1N7 w rbp 1"
     // 問題136 9手詰め
@@ -445,16 +456,16 @@ let TestMate() =
     // 問題150 13手詰め
     //str_sfen <- "9/9/9/9/1nR6/9/2s6/R3P4/1K7 w bnp 1"
 
-    //Mate.bt <-SFEN.ToBoard(str_sfen)
-    //Mate.str_sfen <- str_sfen
+    Mate.bt <-SFEN.ToBoard(str_sfen)
+    Mate.str_sfen <- str_sfen
 
 
     //メモ： 問題71の正解は認識できている。 4手目が△1一同金以外の場合の判定ができていない。
-    //let b = MateSearchWrapper(max_ply)
-    //if b = true then
-        //printfn "詰み"
-    //else
-        //printfn "詰みではない"
+    let b = MateSearchWrapper(max_ply)
+    if b = true then
+        printfn "詰み"
+    else
+        printfn "詰みではない"
 
 let TestEvalDiff() = 
     let aaa = kkp_index_table[1,11,Rev_Sq[54]]
@@ -490,4 +501,15 @@ let TestEvalDiff() =
             value <- -value
         printfn "手数 %d の評価値: %d" (i + 1) value
     printfn "エラー数: %d" error_count
+    0u
+
+let TestUnDoCap() = 
+    let mutable bt = Clear()
+    let mutable str_sfen = "lnsgkgsnl/1r5b1/pppppp1pp/6p2/9/2P6/PP1PPPPPP/1B5R1/LNSGKSNL b - 1"
+    bt <-SFEN.ToBoard(str_sfen)
+    let move = Pack(uint32(64), uint32(16), uint32(Piece.Bishop), uint32(Piece.Bishop), uint32(1))
+    let result = Do(ref bt, move, 0)
+    bt <- result.contents
+    let reult2 = UnDo(ref bt, move, 0)
+    bt <- result.contents
     0u

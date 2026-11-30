@@ -77,6 +77,7 @@ let IsDiscoverKing2(bt: BoardTree, ifrom:int, ito:int, color:int, ipiece:int):bo
 
 let IsAttacked(bt:BoardTree, sq:int, color:int):System.UInt128 = 
     let mutable bb_ret = System.UInt128()
+    let tekito = ABB_Piece_Attacks[color, int(Piece.Gold), sq]
     let bb_occupied = bt.BB_Occupied[0] ||| bt.BB_Occupied[1]
     if (sq + Delta_Table[color]) >= 0 && (sq + Delta_Table[color]) < Square_NB then
         if bt.Board[sq + Delta_Table[color]] = int8(Sign_Table[color] * int(Piece.Pawn)) then
